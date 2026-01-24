@@ -1,0 +1,30 @@
+version: "3.8"
+
+services:
+  mongo:
+    image: mongo:6
+    container_name: mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: 123456
+    volumes:
+
+      - D:/mongo-data:/data/db
+
+  springboot:
+    image: kiosk-ui:latest
+    container_name: kiosk-ui
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongo
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://admin:123456@mongo:27017/iot_db
+      SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE: admin
